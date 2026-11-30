@@ -46,6 +46,10 @@
     .task-description {
       text-decoration: line-through;
     }
+
+    .task-age {
+      display: none;
+    }
   }
 
   > * {
