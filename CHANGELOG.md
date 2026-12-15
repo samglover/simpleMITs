@@ -12,6 +12,9 @@ All notable changes to this project will be documented in this file. The format 
 - Default `:focus-visible` style
 - Miscellaneous CSS simplifications and tweaks
 
+### Fixed
+- Tab order works now, and is preserved when the DOM updates
+
 ### Removed
 - Duplicate `.signed-in` styles
 - Duplicate `.secondary-button:not(:hover)` styles
