@@ -1,14 +1,14 @@
 @use 'variables' as *;
 
 .row {
-  align-items: center;
-  display: flex;
+	align-items: center;
+	display: flex;
 }
 
 .gap-tiny {
-  gap: 2px;
+	gap: 2px;
 } 
 
 .gap-xs {
-  gap: $size-10;
+	gap: $size-10;
 }

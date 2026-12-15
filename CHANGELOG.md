@@ -9,6 +9,12 @@ All notable changes to this project will be documented in this file. The format 
 
 ### Changed
 - Moved `.danger-button` to a top-level style
+- Default `:focus-visible` style
+- Miscellaneous CSS simplifications and tweaks
+
+### Removed
+- Duplicate `.signed-in` styles
+- Duplicate `.secondary-button:not(:hover)` styles
 
 
 ## 1.3.4 2026-11-30

@@ -1,18 +1,18 @@
 /* global SIMPLEMITS_CONFIG, loadTasks, saveTasks, onTasksSaved, loadSyncMeta, saveSyncMeta, clearSyncMeta, listMITs */
 
 /**
- * Optional sync of tasks across devices, using Supabase.
- *
- * The app always reads and writes local storage. When someone is signed in,
- * this file copies their task list to and from one row in the `user_data`
- * table. If the list changed in two places, the most recent change wins.
- *
- * Per-device bookkeeping (see loadSyncMeta in storage.js):
- * - userId:         the user this bookkeeping belongs to
- * - lastSyncedAt:   the remote `updated_at` this device last saw or wrote
- * - localUpdatedAt: when tasks last changed on this device
- * - dirty:          true if local changes haven't been uploaded yet
- */
+	* Optional sync of tasks across devices, using Supabase.
+	*
+	* The app always reads and writes local storage. When someone is signed in,
+	* this file copies their task list to and from one row in the `user_data`
+	* table. If the list changed in two places, the most recent change wins.
+	*
+	* Per-device bookkeeping (see loadSyncMeta in storage.js):
+	* - userId:         the user this bookkeeping belongs to
+	* - lastSyncedAt:   the remote `updated_at` this device last saw or wrote
+	* - localUpdatedAt: when tasks last changed on this device
+	* - dirty:          true if local changes haven't been uploaded yet
+	*/
 
 const SYNC_PUSH_DELAY = 1000;
 
@@ -66,8 +66,8 @@ function initSync() {
 
 
 /**
- * Session handling
- */
+	* Session handling
+	*/
 
 function handleSession(session) {
 	const user = session ? session.user : null;
@@ -148,8 +148,8 @@ function useDifferentEmail() {
 }
 
 /**
- * Shows the email form again, empty, for the next time someone signs in.
- */
+	* Shows the email form again, empty, for the next time someone signs in.
+	*/
 function resetSignInForm() {
 	const form = document.getElementById('sync-sign-in-form');
 	const codeForm = document.getElementById('sync-code-form');
@@ -192,9 +192,9 @@ async function deleteAccount() {
 }
 
 /**
- * Signs out on this device only, and forgets this device's sync bookkeeping.
- * Local tasks are kept.
- */
+	* Signs out on this device only, and forgets this device's sync bookkeeping.
+	* Local tasks are kept.
+	*/
 async function stopSyncing() {
 	syncUser = null;
 	clearTimeout(syncPushTimer);
@@ -206,8 +206,8 @@ async function stopSyncing() {
 
 
 /**
- * Syncing
- */
+	* Syncing
+	*/
 
 function handleLocalChange() {
 	const meta = loadSyncMeta();
@@ -226,10 +226,10 @@ function handleLocalChange() {
 }
 
 /**
- * Runs a sync, or queues one if a sync is already running.
- *
- * @return {Promise} Resolves when the current sync finishes.
- */
+	* Runs a sync, or queues one if a sync is already running.
+	*
+	* @return {Promise} Resolves when the current sync finishes.
+	*/
 function syncNow() {
 	if (!syncUser) return Promise.resolve();
 
@@ -316,10 +316,10 @@ async function runSync() {
 }
 
 /**
- * Uploads tasks with the save_tasks database function, which only saves them
- * if they're newer than the stored list. If a newer list from another device
- * is already there, it wins and replaces this device's list.
- */
+	* Uploads tasks with the save_tasks database function, which only saves them
+	* if they're newer than the stored list. If a newer list from another device
+	* is already there, it wins and replaces this device's list.
+	*/
 async function pushTasks(userId, tasks) {
 	const startMeta = loadSyncMeta();
 	const updatedAt = startMeta.localUpdatedAt || new Date().toISOString();
@@ -360,13 +360,13 @@ async function pushTasks(userId, tasks) {
 
 
 /**
- * Helpers
- */
+	* Helpers
+	*/
 
 /**
- * Combines two task lists: remote tasks in their order, then local tasks the
- * remote list doesn't have.
- */
+	* Combines two task lists: remote tasks in their order, then local tasks the
+	* remote list doesn't have.
+	*/
 function mergeTasks(remoteTasks, localTasks) {
 	const remoteList = Array.isArray(remoteTasks) ? remoteTasks : [];
 	const remoteIds = new Set(remoteList.map((task) => task && task.id));
@@ -382,9 +382,9 @@ function isNewer(a, b) {
 }
 
 /**
- * Re-renders the task list, unless the user is editing a task description or
- * dragging a task. In those cases it waits until they finish.
- */
+	* Re-renders the task list, unless the user is editing a task description or
+	* dragging a task. In those cases it waits until they finish.
+	*/
 function refreshTaskList() {
 	const active = document.activeElement;
 

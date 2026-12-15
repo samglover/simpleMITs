@@ -1,21 +1,21 @@
 .remove-bottom-margin {
-  margin-bottom: 0 !important;
+	margin-bottom: 0 !important;
 }
 
 .remove-top-margin {
-  margin-top: 0 !important;
+	margin-top: 0 !important;
 }
 
 .screen-reader-text {
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-    left: -9999px;
-    top: auto;
-  width: 1px;
+	height: 1px;
+	overflow: hidden;
+	position: absolute;
+		left: -9999px;
+		top: auto;
+	width: 1px;
 }
 
 // Keeps the `hidden` attribute working on elements that set their own display.
 [hidden] {
-  display: none !important;
+	display: none !important;
 }

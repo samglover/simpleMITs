@@ -4,15 +4,15 @@ import { test as base, expect } from '@playwright/test';
 // assets/js/config.js. Sync tests register their own config route, which
 // takes precedence because Playwright checks the newest route first.
 export const test = base.extend({
-  page: async ({ page }, use) => {
-    await page.route('**/assets/js/config.js*', (route) => {
-      route.fulfill({
-        contentType: 'text/javascript',
-        body: `const SIMPLEMITS_CONFIG = { supabaseUrl: '', supabaseKey: '' };`
-      });
-    });
-    await use(page);
-  }
+	page: async ({ page }, use) => {
+		await page.route('**/assets/js/config.js*', (route) => {
+			route.fulfill({
+				contentType: 'text/javascript',
+				body: `const SIMPLEMITS_CONFIG = { supabaseUrl: '', supabaseKey: '' };`
+			});
+		});
+		await use(page);
+	}
 });
 
 export { expect };

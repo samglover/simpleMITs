@@ -1,69 +1,69 @@
 @use 'variables' as *;
 
 body {
-  font-family: Jost, $font-system-sans-serif;
-  line-height: 1.5;
+	font-family: Jost, $font-system-sans-serif;
+	line-height: 1.5;
 }
 
 a {
-  color: $links;
-  
-  &:not(:hover) {
-    text-decoration-color: $gray-lighter;
-  }
+	color: $links;
+	
+	&:not(:hover) {
+		text-decoration-color: $gray-lighter;
+	}
 
-  &:hover {
-    color: $links-hover;
-  }
+	&:hover {
+		color: $links-hover;
+	}
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-weight: bold;
-  line-height: 1.15;
-  margin-top: 1.5em;
-  margin-bottom: $size-10;
+	font-weight: bold;
+	line-height: 1.15;
+	margin-top: 1.5em;
+	margin-bottom: $size-10;
 }
 
 h1 {
-  font-size: $size-40;
+	font-size: $size-40;
 }
 
 h2 {
-  font-size: $size-30;
+	font-size: $size-30;
 }
 
 h3 {
-  font-size: $size-25;
+	font-size: $size-25;
 }
 
 h4 {
-  font-size: $size-20;
-  text-transform: uppercase;
+	font-size: $size-20;
+	text-transform: uppercase;
 }
 
 h5 {
-  font-size: $size-15;
-  text-transform: uppercase;
+	font-size: $size-15;
+	text-transform: uppercase;
 }
 
 h6 {
-  font-size: $size-12-5;
-  text-transform: uppercase;
+	font-size: $size-12-5;
+	text-transform: uppercase;
 }
 
 p {
-  margin-top: $size-15;
-  margin-bottom: $size-15;
+	margin-top: $size-15;
+	margin-bottom: $size-15;
 
-  &:has(small) {
-    line-height: 1.15;
-  }
+	&:has(small) {
+		line-height: 1.15;
+	}
 
-  &:first-child {
-    margin-top: 0;
-  }
+	&:first-child {
+		margin-top: 0;
+	}
 
-  &:last-child {
-    margin-bottom: 0;
-  }
+	&:last-child {
+		margin-bottom: 0;
+	}
 }

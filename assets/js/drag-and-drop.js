@@ -4,170 +4,170 @@
 let draggedTask;
 
 /**
- * Drag & drop functionality.
- *
- * Mouse and pen dragging use Pointer Events rather than the native HTML5
- * drag-and-drop API. Chrome and Safari ignore the CSS `cursor` during a native
- * drag (and show a text cursor when the drag payload looks like text), so the
- * `grabbing` cursor never appeared. Pointer-based dragging keeps the cursor
- * under CSS control. Touch keeps its own handlers so page scrolling can be
- * blocked while a drag is in progress.
- *
- * @link https://codepen.io/retrofuturistic/pen/tlbHE?editors=0010
- * @param {Object} task Task node.
- */
+	* Drag & drop functionality.
+	*
+	* Mouse and pen dragging use Pointer Events rather than the native HTML5
+	* drag-and-drop API. Chrome and Safari ignore the CSS `cursor` during a native
+	* drag (and show a text cursor when the drag payload looks like text), so the
+	* `grabbing` cursor never appeared. Pointer-based dragging keeps the cursor
+	* under CSS control. Touch keeps its own handlers so page scrolling can be
+	* blocked while a drag is in progress.
+	*
+	* @link https://codepen.io/retrofuturistic/pen/tlbHE?editors=0010
+	* @param {Object} task Task node.
+	*/
 function addDragHandlers(task) {
-  let grabHandle = task.querySelector('.task-grab-handle');
+	let grabHandle = task.querySelector('.task-grab-handle');
 
-  // Mouse and pen dragging via Pointer Events.
-  grabHandle.addEventListener('pointerdown', handlePointerDown);
+	// Mouse and pen dragging via Pointer Events.
+	grabHandle.addEventListener('pointerdown', handlePointerDown);
 
-  // Touch dragging. Listeners live on the grab handle (not the whole task) so
-  // the page still scrolls when a touch starts anywhere else on a task. Touch
-  // events use implicit capture, so `touchmove` / `touchend` keep firing on the
-  // handle once the drag has started. `passive: false` is required for
-  // `preventDefault()` and silences Chrome's scroll-blocking listener warning.
-  grabHandle.addEventListener('touchstart', handleTouchStart, { passive: false });
-  grabHandle.addEventListener('touchmove', handleTouchMove, { passive: false });
-  grabHandle.addEventListener('touchend', handleTouchEnd);
+	// Touch dragging. Listeners live on the grab handle (not the whole task) so
+	// the page still scrolls when a touch starts anywhere else on a task. Touch
+	// events use implicit capture, so `touchmove` / `touchend` keep firing on the
+	// handle once the drag has started. `passive: false` is required for
+	// `preventDefault()` and silences Chrome's scroll-blocking listener warning.
+	grabHandle.addEventListener('touchstart', handleTouchStart, { passive: false });
+	grabHandle.addEventListener('touchmove', handleTouchMove, { passive: false });
+	grabHandle.addEventListener('touchend', handleTouchEnd);
 }
 
 /**
- * Finds the task element under a viewport coordinate.
- *
- * @param {number} x Client X coordinate.
- * @param {number} y Client Y coordinate.
- * @return {?Element} The task under the point, or null.
- */
+	* Finds the task element under a viewport coordinate.
+	*
+	* @param {number} x Client X coordinate.
+	* @param {number} y Client Y coordinate.
+	* @return {?Element} The task under the point, or null.
+	*/
 function taskFromPoint(x, y) {
-  const element = document.elementFromPoint(x, y);
+	const element = document.elementFromPoint(x, y);
 
-  for (let node of taskList.childNodes) {
-    if (node === element || node.contains(element)) return node;
-  }
+	for (let node of taskList.childNodes) {
+		if (node === element || node.contains(element)) return node;
+	}
 
-  return null;
+	return null;
 }
 
 /**
- * Removes the drop-target highlight from every task.
- */
+	* Removes the drop-target highlight from every task.
+	*/
 function clearOver() {
-  taskList.childNodes.forEach(function (task) {
-    task.classList.remove('over');
-  });
+	taskList.childNodes.forEach(function (task) {
+		task.classList.remove('over');
+	});
 }
 
 /**
- * Moves draggedTask in front of targetTask, in the DOM and in local storage.
- *
- * @param {?Element} targetTask The task to drop in front of.
- */
+	* Moves draggedTask in front of targetTask, in the DOM and in local storage.
+	*
+	* @param {?Element} targetTask The task to drop in front of.
+	*/
 function reorder(targetTask) {
-  if (!targetTask || targetTask === draggedTask) return;
+	if (!targetTask || targetTask === draggedTask) return;
 
-  taskList.insertBefore(draggedTask, targetTask);
+	taskList.insertBefore(draggedTask, targetTask);
 
-  let /** @type {Array} */ mits = fetchMITs();
-  let oldPosition, targetPosition;
+	let /** @type {Array} */ mits = fetchMITs();
+	let oldPosition, targetPosition;
 
-  for (let i = 0; i < mits.length; i++) {
-    if (mits[i].id == draggedTask.id) oldPosition = i;
-    if (mits[i].id == targetTask.id) targetPosition = i;
-  }
+	for (let i = 0; i < mits.length; i++) {
+		if (mits[i].id == draggedTask.id) oldPosition = i;
+		if (mits[i].id == targetTask.id) targetPosition = i;
+	}
 
-  // Either task may have been removed by a sync during the drag. Skip the
-  // move rather than splice with an undefined position, which would remove
-  // the first task.
-  if (undefined === oldPosition || undefined === targetPosition) {
-    listMITs();
-    return;
-  }
+	// Either task may have been removed by a sync during the drag. Skip the
+	// move rather than splice with an undefined position, which would remove
+	// the first task.
+	if (undefined === oldPosition || undefined === targetPosition) {
+		listMITs();
+		return;
+	}
 
-  let task = mits[oldPosition];
-  mits.splice(oldPosition, 1);
-  mits.splice(targetPosition, 0, task);
+	let task = mits[oldPosition];
+	mits.splice(oldPosition, 1);
+	mits.splice(targetPosition, 0, task);
 
-  saveTasks(mits);
-  listMITs();
+	saveTasks(mits);
+	listMITs();
 }
 
 // Handles mouse and pen dragging via Pointer Events.
 function handlePointerDown(event) {
-  if (event.pointerType === 'touch') return;
+	if (event.pointerType === 'touch') return;
 
-  event.preventDefault();
+	event.preventDefault();
 
-  draggedTask = event.currentTarget.closest('.task');
-  draggedTask.classList.add('dragging');
-  document.body.classList.add('dragging-task');
+	draggedTask = event.currentTarget.closest('.task');
+	draggedTask.classList.add('dragging');
+	document.body.classList.add('dragging-task');
 
-  // Pointer capture keeps move/up events coming to the handle even when the
-  // pointer leaves it.
-  event.currentTarget.setPointerCapture(event.pointerId);
-  event.currentTarget.addEventListener('pointermove', handlePointerMove);
-  event.currentTarget.addEventListener('pointerup', handlePointerEnd);
-  event.currentTarget.addEventListener('pointercancel', handlePointerEnd);
+	// Pointer capture keeps move/up events coming to the handle even when the
+	// pointer leaves it.
+	event.currentTarget.setPointerCapture(event.pointerId);
+	event.currentTarget.addEventListener('pointermove', handlePointerMove);
+	event.currentTarget.addEventListener('pointerup', handlePointerEnd);
+	event.currentTarget.addEventListener('pointercancel', handlePointerEnd);
 }
 
 function handlePointerMove(event) {
-  if (!draggedTask) return;
+	if (!draggedTask) return;
 
-  const targetTask = taskFromPoint(event.clientX, event.clientY);
+	const targetTask = taskFromPoint(event.clientX, event.clientY);
 
-  clearOver();
+	clearOver();
 
-  if (targetTask && targetTask !== draggedTask) targetTask.classList.add('over');
+	if (targetTask && targetTask !== draggedTask) targetTask.classList.add('over');
 }
 
 function handlePointerEnd(event) {
-  if (!draggedTask) return;
+	if (!draggedTask) return;
 
-  const handle = event.currentTarget;
-  handle.removeEventListener('pointermove', handlePointerMove);
-  handle.removeEventListener('pointerup', handlePointerEnd);
-  handle.removeEventListener('pointercancel', handlePointerEnd);
+	const handle = event.currentTarget;
+	handle.removeEventListener('pointermove', handlePointerMove);
+	handle.removeEventListener('pointerup', handlePointerEnd);
+	handle.removeEventListener('pointercancel', handlePointerEnd);
 
-  if (event.type !== 'pointercancel') {
-    reorder(taskFromPoint(event.clientX, event.clientY));
-  }
+	if (event.type !== 'pointercancel') {
+		reorder(taskFromPoint(event.clientX, event.clientY));
+	}
 
-  draggedTask.classList.remove('dragging', 'over');
-  document.body.classList.remove('dragging-task');
-  clearOver();
+	draggedTask.classList.remove('dragging', 'over');
+	document.body.classList.remove('dragging-task');
+	clearOver();
 
-  draggedTask = null;
-  taskList.dispatchEvent(new Event('taskdragend'));
+	draggedTask = null;
+	taskList.dispatchEvent(new Event('taskdragend'));
 }
 
 // Handles touch dragging.
 function handleTouchStart(event) {
-  event.preventDefault();
-  draggedTask = event.currentTarget.closest('.task');
-  draggedTask.classList.add('dragging');
+	event.preventDefault();
+	draggedTask = event.currentTarget.closest('.task');
+	draggedTask.classList.add('dragging');
 }
 
 function handleTouchMove(event) {
-  if (!draggedTask) return;
+	if (!draggedTask) return;
 
-  event.preventDefault();
-  const touch = event.touches[0];
-  const targetTask = taskFromPoint(touch.clientX, touch.clientY);
+	event.preventDefault();
+	const touch = event.touches[0];
+	const targetTask = taskFromPoint(touch.clientX, touch.clientY);
 
-  clearOver();
+	clearOver();
 
-  if (targetTask && targetTask !== draggedTask) targetTask.classList.add('over');
+	if (targetTask && targetTask !== draggedTask) targetTask.classList.add('over');
 }
 
 function handleTouchEnd(event) {
-  if (!draggedTask) return;
+	if (!draggedTask) return;
 
-  const touch = event.changedTouches[0];
-  reorder(taskFromPoint(touch.clientX, touch.clientY));
+	const touch = event.changedTouches[0];
+	reorder(taskFromPoint(touch.clientX, touch.clientY));
 
-  draggedTask.classList.remove('dragging', 'over');
-  clearOver();
+	draggedTask.classList.remove('dragging', 'over');
+	clearOver();
 
-  draggedTask = null;
-  taskList.dispatchEvent(new Event('taskdragend'));
+	draggedTask = null;
+	taskList.dispatchEvent(new Event('taskdragend'));
 }

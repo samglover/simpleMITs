@@ -1,227 +1,227 @@
 @use 'variables' as *;
 
 button {
-  appearance: none;
-  -webkit-appearance: none;
-  background-color: $gray-lighter;
-  border: none;
-  color: Black;
-  cursor: pointer;
-  padding: $size-5 $size-15;
-  text-align: center;
-  
-  &:hover {
-    background-color: $gray-light;
-    color: White;
-  }
+	appearance: none;
+	-webkit-appearance: none;
+	background-color: $gray-lighter;
+	border: none;
+	color: Black;
+	cursor: pointer;
+	padding: $size-5 $size-15;
+	text-align: center;
+	
+	&:hover {
+		background-color: $gray-light;
+		color: White;
+	}
 
-  &.icon-button {
-    display: grid;
-    font-weight: bold;
-    height: 100%;
-    padding: 0;
-    place-content: center;
-    width: $size-50;
-    
-    // :where() keeps this at the specificity of `button.icon-button`, so the
-    // disabled rule below can override it.
-    &:where(:not(:hover)) {
-      background-color: transparent;
-    }
+	&.icon-button {
+		display: grid;
+		font-weight: bold;
+		height: 100%;
+		padding: 0;
+		place-content: center;
+		width: $size-50;
+		
+		// :where() keeps this at the specificity of `button.icon-button`, so the
+		// disabled rule below can override it.
+		&:where(:not(:hover)) {
+			background-color: transparent;
+		}
 
-    &::before {
-      color: Black;
-      content: '';
-      display: block;
-      background-position: center;
-      background-repeat: no-repeat;
-      background-size: contain;
-      height: 100%;
-      min-height: $size-20;
-      width: $size-20;
-    }
+		&::before {
+			color: Black;
+			content: '';
+			display: block;
+			background-position: center;
+			background-repeat: no-repeat;
+			background-size: contain;
+			height: 100%;
+			min-height: $size-20;
+			width: $size-20;
+		}
 
-    &:where(:hover)::before {
-      color: White;
-    }
-  }
+		&:where(:hover)::before {
+			color: White;
+		}
+	}
 }
 
 button.secondary-button {
-  &:where(:not(:hover)) {
-    background-color: $gray-lighter;
-    opacity: .5;
-  }
+	&:where(:not(:hover)) {
+		background-color: $gray-lighter;
+		opacity: .5;
+	}
 }
 
 button.danger-button {
-  background-color: $danger-button;
-  color: White;
+	background-color: $danger-button;
+	color: White;
 
-  &:hover {
-    background-color: $danger-button-hover;
-  }
+	&:hover {
+		background-color: $danger-button-hover;
+	}
 }
 
 button:disabled {
-  background-color: $gray-lighter;
-  color: revert;
-  cursor: default;
-  opacity: .25;
+	background-color: $gray-lighter;
+	color: revert;
+	cursor: default;
+	opacity: .25;
 
-  &::before {
-    color: revert;
-  }
+	&::before {
+		color: revert;
+	}
 }
 
 #add-task-input {
-  + button::before {
-    background-image: $icon-add-white;
-  }
+	+ button::before {
+		background-image: $icon-add-white;
+	}
 }
 
 .footer-controls {
-  > button,
-  .prefs > button {
-    font-size: $size-12-5;
+	> button,
+	.prefs > button {
+		font-size: $size-12-5;
 
-    &.icon-button {
-      font-size: $size-15;
-      height: 2em;
-      width: 2em;
+		&.icon-button {
+			font-size: $size-15;
+			height: 2em;
+			width: 2em;
 
-      &::before {
-        background-size: $size-12-5;
-        min-height: $size-12-5;
-        width: $size-12-5;
-      }
-    }
-  }
+			&::before {
+				background-size: $size-12-5;
+				min-height: $size-12-5;
+				width: $size-12-5;
+			}
+		}
+	}
 
-  .size-button {
-    &::before {
-      content: 'A';
-    }
-  
-    &.decrease-size-button::before {
-      font-size: 80%;
-    }
-    
-    &.increase-size-button::before {
-      font-size: 120%;
-    }
-  
-  }
-  
-  .max-min-button {
-    &.maximize {
-      &::before {
-        background-image: $icon-maximize-black;
-      }
-    
-      &:hover::before {
-        background-image: $icon-maximize-white;
-      }
-    }
-    
-    &.minimize {
-      &::before {
-        background-image: $icon-minimize-black;
-      }
-  
-      &:hover::before {
-        background-image: $icon-minimize-white;
-      }
-    }
-  }
-  
-  .sync-button {
-    
-    &::before {
-      background-image: $icon-sync-black;
-    }
-    
-    &:hover::before {
-      background-image: $icon-sync-white;
-    }
-    
-    &.signed-in {
-      position: relative;
+	.size-button {
+		&::before {
+			content: 'A';
+		}
+	
+		&.decrease-size-button::before {
+			font-size: 80%;
+		}
+		
+		&.increase-size-button::before {
+			font-size: 120%;
+		}
+	
+	}
+	
+	.max-min-button {
+		&.maximize {
+			&::before {
+				background-image: $icon-maximize-black;
+			}
+		
+			&:hover::before {
+				background-image: $icon-maximize-white;
+			}
+		}
+		
+		&.minimize {
+			&::before {
+				background-image: $icon-minimize-black;
+			}
+	
+			&:hover::before {
+				background-image: $icon-minimize-white;
+			}
+		}
+	}
+	
+	.sync-button {
+		
+		&::before {
+			background-image: $icon-sync-black;
+		}
+		
+		&:hover::before {
+			background-image: $icon-sync-white;
+		}
+		
+		&.signed-in {
+			position: relative;
 
-      &::after {
-        background-color: Lime;
-        border-radius: 9999px;
-        content: '';
-        height: 25%;
-        position: absolute;
-          top: -10%;
-          left: -10%;
-        width: 25%;
-      }
-    }
-  }
-  
-  .faq-button {
-    &::before {
-      content: '?';
-    }
-  }
+			&::after {
+				background-color: Lime;
+				border-radius: 9999px;
+				content: '';
+				height: 25%;
+				position: absolute;
+					top: -10%;
+					left: -10%;
+				width: 25%;
+			}
+		}
+	}
+	
+	.faq-button {
+		&::before {
+			content: '?';
+		}
+	}
 }
 
 .modal {
-  button.close-modal {
-    &:not(:hover) {
-      opacity: unset;
-    }
-  
-    &::before {
-      background-image: $icon-close-white;
-    }
-  }
+	button.close-modal {
+		&:not(:hover) {
+			opacity: unset;
+		}
+	
+		&::before {
+			background-image: $icon-close-white;
+		}
+	}
 }
 
 .confirmation-modal {
-  button {
-    border: none;
+	button {
+		border: none;
 
-    &::selection {
-      background-color: transparent;
-    }
+		&::selection {
+			background-color: transparent;
+		}
 
-    &.confirm {
-      grid-area: c;
-      
-      &:not(:hover) {
-        background-color: $danger-button;
-      }
+		&.confirm {
+			grid-area: c;
+			
+			&:not(:hover) {
+				background-color: $danger-button;
+			}
 
-      &:hover {
-        background-color: $danger-button-hover;
-      }
-      
-      &::before {
-        background-image: $icon-check-white;
-      }
-    }
-  
-    &.cancel {
-      grid-area: b;
-      
-      &:not(:hover) {
-        background-color: $gray-light;
-      }
-      
-      &::before {
-        background-image: $icon-close-white;
-      }
-    }
-  }
+			&:hover {
+				background-color: $danger-button-hover;
+			}
+			
+			&::before {
+				background-image: $icon-check-white;
+			}
+		}
+	
+		&.cancel {
+			grid-area: b;
+			
+			&:not(:hover) {
+				background-color: $gray-light;
+			}
+			
+			&::before {
+				background-image: $icon-close-white;
+			}
+		}
+	}
 }
 
 .sync-form {
-  button[type="submit"] {
-    &::before {
-      background-image: $icon-send-white;
-    }
-  }
+	button[type="submit"] {
+		&::before {
+			background-image: $icon-send-white;
+		}
+	}
 }

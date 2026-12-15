@@ -1,81 +1,81 @@
 @use 'variables' as *;
 
 :focus-visible {
-  outline: $focus-outline;
-  outline-offset: inset;
-  z-index: 1;
+	outline: $focus-outline;
+	outline-offset: inset;
+	z-index: 1;
 }
 
 body {
-  background-color: $gray-lightest;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  width: 100%;
+	background-color: $gray-lightest;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	width: 100%;
 
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
 }
 
 .page-container {
-  --root-size: 16px;
-  margin: 0 auto;
-  max-width: $breakpoint-sm;
-  padding: $size-20 $size-10;
+	--root-size: 16px;
+	margin: 0 auto;
+	max-width: $breakpoint-sm;
+	padding: $size-20 $size-10;
 
-  &.maximized {
-    max-width: none;
-  }
+	&.maximized {
+		max-width: none;
+	}
 }
 
 .page-header {
-  margin-bottom: $size-20;
+	margin-bottom: $size-20;
 }
 
 #task-list {
-  margin: 0;
-  
-  &:has(.task + .task) {
-    margin-bottom: $size-2-5;
+	margin: 0;
+	
+	&:has(.task + .task) {
+		margin-bottom: $size-2-5;
 
-    + #clear-buttons {
-      #clear-all-button {
-        display: block;
-      }
-    }
-  }
+		+ #clear-buttons {
+			#clear-all-button {
+				display: block;
+			}
+		}
+	}
 
-  &:not(:has(.task:not(.completed))) {
-    + #clear-buttons {
-      #clear-all-button {
-        display: none;
-      }
-    }
-  }
+	&:not(:has(.task:not(.completed))) {
+		+ #clear-buttons {
+			#clear-all-button {
+				display: none;
+			}
+		}
+	}
 
-  &:has(.completed + .completed) {
-    + #clear-buttons {
-      #clear-completed-button {
-        display: block;
-      }
-    }
-  }
+	&:has(.completed + .completed) {
+		+ #clear-buttons {
+			#clear-completed-button {
+				display: block;
+			}
+		}
+	}
 }
 
 #clear-buttons {
-  .modal-button {
-    display: none;
-  }
+	.modal-button {
+		display: none;
+	}
 }
 
 #add-task-form {
-  margin-top: $size-20;
-  margin-bottom: $size-20;
+	margin-top: $size-20;
+	margin-bottom: $size-20;
 }
 
 #clear-buttons {
-  justify-content: end;
+	justify-content: end;
 }

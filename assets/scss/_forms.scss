@@ -1,33 +1,33 @@
 @use 'variables' as *;
 
 input {
-  appearance: none;
-  -webkit-appearance: none;
-  background-color: transparent;
-  border: none;
-  font-size: $size-20;
-  min-width: 0;
-  padding: $size-10 $size-15;
-  width: 100%;
+	appearance: none;
+	-webkit-appearance: none;
+	background-color: transparent;
+	border: none;
+	font-size: $size-20;
+	min-width: 0;
+	padding: $size-10 $size-15;
+	width: 100%;
 }
 
 #add-task-form {
-  .input-group {
-    background-color: $gray-lighter;
-    display: grid;
-    grid-template-columns: 1fr $size-50;
-  }
+	.input-group {
+		background-color: $gray-lighter;
+		display: grid;
+		grid-template-columns: 1fr $size-50;
+	}
 }
 
 .sync-form {
-  label:not(.screen-reader-text) {
-    display: block;
-    margin-bottom: $size-5;
-  }
+	label:not(.screen-reader-text) {
+		display: block;
+		margin-bottom: $size-5;
+	}
 
-  .input-group {
-    background-color: $gray-lighter;
-    display: grid;
-    grid-template-columns: 1fr auto;
-  }
+	.input-group {
+		background-color: $gray-lighter;
+		display: grid;
+		grid-template-columns: 1fr auto;
+	}
 }

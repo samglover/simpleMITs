@@ -3,21 +3,21 @@
 
 // Waits for the document to load before doing things.
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => {
-    addEventListeners();
-    focusAddTaskInput();
-  });
+	document.addEventListener("DOMContentLoaded", () => {
+		addEventListeners();
+		focusAddTaskInput();
+	});
 } else {
-  addEventListeners();
-  focusAddTaskInput();
+	addEventListeners();
+	focusAddTaskInput();
 }
 
 function addEventListeners() {
-  document.getElementById('add-task-form').addEventListener('submit', saveTask);
+	document.getElementById('add-task-form').addEventListener('submit', saveTask);
 }
 
 function focusAddTaskInput() {
-  document.getElementById('add-task-input').focus();
+	document.getElementById('add-task-input').focus();
 }
 
 const taskList = document.getElementById('task-list');
@@ -25,355 +25,355 @@ const defaultAddTaskInputLabel = document.querySelector('#add-task-form label').
 const defaultAddTaskInputPlaceholder = document.querySelector('#add-task-form input').getAttribute('placeholder');
 
 function listMITs() {
-  // Clears the task list.
-  taskList.replaceChildren();
+	// Clears the task list.
+	taskList.replaceChildren();
 
-  let mits = fetchMITs();
-  
-  // Outputs the task list.
-  for (let i = 0; i < mits.length; i++) {
-    let id = mits[i].id;
+	let mits = fetchMITs();
+	
+	// Outputs the task list.
+	for (let i = 0; i < mits.length; i++) {
+		let id = mits[i].id;
 
-    const task = document.createElement('li');
-    task.id = id;
-    task.classList.add('task');
+		const task = document.createElement('li');
+		task.id = id;
+		task.classList.add('task');
 
-    const completed = true === mits[i].completed;
-    if (completed) task.classList.add('completed');
+		const completed = true === mits[i].completed;
+		if (completed) task.classList.add('completed');
 
-    // Adds a label if the task is more than 1 day (24 hours) old.
-    let taskAge = '';
-    let taskDate  = new Date(mits[i].date);
-    let thisDate  = new Date();
-    let timeDiff  = thisDate.getTime() - taskDate.getTime();
-    let daysOld   = Math.floor(timeDiff / (1000 * 3600 * 24));
+		// Adds a label if the task is more than 1 day (24 hours) old.
+		let taskAge = '';
+		let taskDate  = new Date(mits[i].date);
+		let thisDate  = new Date();
+		let timeDiff  = thisDate.getTime() - taskDate.getTime();
+		let daysOld   = Math.floor(timeDiff / (1000 * 3600 * 24));
 
-    if (daysOld > 0) {
-      let days = daysOld > 1 ? 'days' : 'day';
-      taskAge  = '<span class="task-age">' + daysOld + ' ' + days + ' old</span>';
-    }
+		if (daysOld > 0) {
+			let days = daysOld > 1 ? 'days' : 'day';
+			taskAge  = '<span class="task-age">' + daysOld + ' ' + days + ' old</span>';
+		}
 
-    task.innerHTML = `
-      <div class="task-grab-handle">
-        <span class="screen-reader-text">Reorder task ${i + 1}</span>
-      </div>
-      <button class="task-checkbox" role="checkbox" aria-checked="${completed}" aria-labelledby="task-${id}-number task-${id}-desc" onclick="changeStatus('${id}')">
-        <span id="task-${id}-number" class="number" aria-hidden="true">${i + 1}</span>
-        <span class="check" aria-hidden="true"></span>
-      </button>
-      <div class="task-description-col">
-        <span id="task-${id}-desc" class="task-description" contenteditable="plaintext-only"></span>${taskAge}
-      </div>        
-      <button class="task-delete" onclick="delTask('${id}')">
-        <span class="screen-reader-text">Delete task ${i + 1}</span>
-      </button>
-    `;
-    task.querySelector('.task-description').textContent = mits[i].description.trim();
+		task.innerHTML = `
+			<div class="task-grab-handle">
+				<span class="screen-reader-text">Reorder task ${i + 1}</span>
+			</div>
+			<button class="task-checkbox" role="checkbox" aria-checked="${completed}" aria-labelledby="task-${id}-number task-${id}-desc" onclick="changeStatus('${id}')">
+				<span id="task-${id}-number" class="number" aria-hidden="true">${i + 1}</span>
+				<span class="check" aria-hidden="true"></span>
+			</button>
+			<div class="task-description-col">
+				<span id="task-${id}-desc" class="task-description" contenteditable="plaintext-only"></span>${taskAge}
+			</div>        
+			<button class="task-delete" onclick="delTask('${id}')">
+				<span class="screen-reader-text">Delete task ${i + 1}</span>
+			</button>
+		`;
+		task.querySelector('.task-description').textContent = mits[i].description.trim();
 
-    taskList.append(task);
-  }
-  
-  let tasks = taskList.childNodes;
-  tasks.forEach((task) => {
-    addDragHandlers(task);
-    addEditHandlers(task);      
-  });
+		taskList.append(task);
+	}
+	
+	let tasks = taskList.childNodes;
+	tasks.forEach((task) => {
+		addDragHandlers(task);
+		addEditHandlers(task);      
+	});
 
-  addTaskInputLabel();
+	addTaskInputLabel();
 }
 
 
 /**
- * Fetches, validates, and sorts MITs from storage.
- * 
- * @return array Sorted array of MITs (empty if there are none).
- */
+	* Fetches, validates, and sorts MITs from storage.
+	* 
+	* @return array Sorted array of MITs (empty if there are none).
+	*/
 function fetchMITs() {
-  return sortMITs(validateMITs(loadTasks()));
+	return sortMITs(validateMITs(loadTasks()));
 }
 
 
 /**
- * Validates MIT objects and removes entries with invalid properties.
- *
- * A valid MIT must have:
- * - `id` as a UUID string
- * - `date` as a valid ISO-8601 UTC timestamp string
- * - `completed` as a boolean value
- *
- * Legacy `status` values are normalized to `completed`:
- * - `completed` => true
- * - empty string / null / undefined => false
- *
- * @param {Array} mits Array of MIT objects.
- * @return {Array} Filtered array containing only valid MIT objects.
- */
+	* Validates MIT objects and removes entries with invalid properties.
+	*
+	* A valid MIT must have:
+	* - `id` as a UUID string
+	* - `date` as a valid ISO-8601 UTC timestamp string
+	* - `completed` as a boolean value
+	*
+	* Legacy `status` values are normalized to `completed`:
+	* - `completed` => true
+	* - empty string / null / undefined => false
+	*
+	* @param {Array} mits Array of MIT objects.
+	* @return {Array} Filtered array containing only valid MIT objects.
+	*/
 function validateMITs(mits) {
-  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-  const isoTimestampRegex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+	const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+	const isoTimestampRegex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
-  return mits.reduce((validMITs, task) => {
-    if (!task || 'object' !== typeof task) return validMITs;
+	return mits.reduce((validMITs, task) => {
+		if (!task || 'object' !== typeof task) return validMITs;
 
-    // Checks task.id
-    if ('string' !== typeof task.id) return validMITs;
-    if (!uuidRegex.test(task.id)) return validMITs;
+		// Checks task.id
+		if ('string' !== typeof task.id) return validMITs;
+		if (!uuidRegex.test(task.id)) return validMITs;
 
-    // Checks task.date
-    if ('string' !== typeof task.date) return validMITs;
-    if (!isoTimestampRegex.test(task.date)) return validMITs;
+		// Checks task.date
+		if ('string' !== typeof task.date) return validMITs;
+		if (!isoTimestampRegex.test(task.date)) return validMITs;
 
-    const parsedDate = new Date(task.date);
-    if (Number.isNaN(parsedDate.getTime())) return validMITs;
+		const parsedDate = new Date(task.date);
+		if (Number.isNaN(parsedDate.getTime())) return validMITs;
 
-    let completed;
-    const hasCompletedProperty = Object.prototype.hasOwnProperty.call(task, 'completed');
+		let completed;
+		const hasCompletedProperty = Object.prototype.hasOwnProperty.call(task, 'completed');
 
-    // Checks task.completed, or normalizes from legacy task.status.
-    if (hasCompletedProperty) {
-      if ('boolean' !== typeof task.completed) return validMITs;
-      completed = task.completed;
-    } else if ('completed' === task.status) {
-      completed = true;
-    } else if (null == task.status || '' === task.status) {
-      completed = false;
-    } else {
-      return validMITs;
-    }
+		// Checks task.completed, or normalizes from legacy task.status.
+		if (hasCompletedProperty) {
+			if ('boolean' !== typeof task.completed) return validMITs;
+			completed = task.completed;
+		} else if ('completed' === task.status) {
+			completed = true;
+		} else if (null == task.status || '' === task.status) {
+			completed = false;
+		} else {
+			return validMITs;
+		}
 
-    validMITs.push({
-      ...task,
-      completed
-    });
+		validMITs.push({
+			...task,
+			completed
+		});
 
-    return validMITs;
-  }, []);
+		return validMITs;
+	}, []);
 }
 
 
 /**
- * Sorts completed tasks to the end of the parsedMITs object.
- * 
- * @param {Array} mits Array of MIT objects.
- * @return array Sorted array of MIT objects (empty if there are none).
+	* Sorts completed tasks to the end of the parsedMITs object.
+	* 
+	* @param {Array} mits Array of MIT objects.
+	* @return array Sorted array of MIT objects (empty if there are none).
 */
 function sortMITs(mits) {
-  // Sorts completed tasks to the end of the list .
-  mits.sort(function(a, b) {
-    const completedA = true === a.completed ? 1 : 0;
-    const completedB = true === b.completed ? 1 : 0;
-    return completedA - completedB;
-  });
+	// Sorts completed tasks to the end of the list .
+	mits.sort(function(a, b) {
+		const completedA = true === a.completed ? 1 : 0;
+		const completedB = true === b.completed ? 1 : 0;
+		return completedA - completedB;
+	});
 
-  return mits;
+	return mits;
 }
 
 
 /**
- * Handles saving new tasks entered into the #new-task-form.
- * 
- * @param {*} event
- */
+	* Handles saving new tasks entered into the #new-task-form.
+	* 
+	* @param {*} event
+	*/
 function saveTask(event) {
-  event.preventDefault();
-  let taskDesc = document.getElementById('add-task-input').value;
-  if (!taskDesc) return;
-  let mits = fetchMITs();
-  let newTask = {
-    id: chance.guid(),
-    date: new Date(),
-    description: taskDesc,
-    completed: false
-  }
-  mits.push(newTask);
-  saveTasks(mits);
-  document.getElementById('add-task-form').reset();
-  listMITs();
+	event.preventDefault();
+	let taskDesc = document.getElementById('add-task-input').value;
+	if (!taskDesc) return;
+	let mits = fetchMITs();
+	let newTask = {
+		id: chance.guid(),
+		date: new Date(),
+		description: taskDesc,
+		completed: false
+	}
+	mits.push(newTask);
+	saveTasks(mits);
+	document.getElementById('add-task-form').reset();
+	listMITs();
 }
 
 
 /**
- * Handles completing and uncompleting tasks.
- * 
- * @param {string} id The task's `id` attribute.
- */
+	* Handles completing and uncompleting tasks.
+	* 
+	* @param {string} id The task's `id` attribute.
+	*/
 function changeStatus(id) {
-  let mits = fetchMITs();
-  let thisMIT;
+	let mits = fetchMITs();
+	let thisMIT;
 
-  for (let i = 0; i < mits.length; i++) {
-    if (mits[i].id == id) thisMIT = mits[i];
-  }
+	for (let i = 0; i < mits.length; i++) {
+		if (mits[i].id == id) thisMIT = mits[i];
+	}
 
-  // The task may have been deleted on another device.
-  if (!thisMIT) return listMITs();
+	// The task may have been deleted on another device.
+	if (!thisMIT) return listMITs();
 
-  thisMIT.completed = !thisMIT.completed;
-  saveTasks(mits);
-  
-  taskList.classList.add('a-task-just-changed-status');
-  
-  listMITs();
+	thisMIT.completed = !thisMIT.completed;
+	saveTasks(mits);
+	
+	taskList.classList.add('a-task-just-changed-status');
+	
+	listMITs();
 
-  // Re-rendering replaces the checkbox, so return focus to it. Keyboard and
-  // screen reader users keep their place and hear the new state.
-  document.getElementById(`task-${id}-number`).closest('.task-checkbox').focus();
-  
-  const controller = new AbortController();
-  const checkboxes = taskList.querySelectorAll('.task-checkbox');
+	// Re-rendering replaces the checkbox, so return focus to it. Keyboard and
+	// screen reader users keep their place and hear the new state.
+	document.getElementById(`task-${id}-number`).closest('.task-checkbox').focus();
+	
+	const controller = new AbortController();
+	const checkboxes = taskList.querySelectorAll('.task-checkbox');
 
-  const clearStatusClass = () => {
-    taskList.classList.remove('a-task-just-changed-status');
-    controller.abort();
-  };
+	const clearStatusClass = () => {
+		taskList.classList.remove('a-task-just-changed-status');
+		controller.abort();
+	};
 
-  checkboxes.forEach((checkbox) => {
-    checkbox.addEventListener('pointerleave', clearStatusClass, {
-      once: true,
-      signal: controller.signal
-    });
-  });
+	checkboxes.forEach((checkbox) => {
+		checkbox.addEventListener('pointerleave', clearStatusClass, {
+			once: true,
+			signal: controller.signal
+		});
+	});
 }
 
 
 /**
- * Updates the task description.
- * 
- * @param {Object} task Task node.
- * @param {string} taskDescText The new task description.
- */
+	* Updates the task description.
+	* 
+	* @param {Object} task Task node.
+	* @param {string} taskDescText The new task description.
+	*/
 function updateDescription(task, taskDescText) {
-  const taskId = task.id;
-  let mits = fetchMITs();
-  let thisMIT;
+	const taskId = task.id;
+	let mits = fetchMITs();
+	let thisMIT;
 
-  for (let i = 0; i < mits.length; i++) {
-    if (mits[i].id == taskId) thisMIT = mits[i];
-  }
+	for (let i = 0; i < mits.length; i++) {
+		if (mits[i].id == taskId) thisMIT = mits[i];
+	}
 
-  // The task may have been deleted on another device.
-  if (!thisMIT) return listMITs();
+	// The task may have been deleted on another device.
+	if (!thisMIT) return listMITs();
 
-  thisMIT.description = taskDescText.trim();
-  saveTasks(mits);
-  listMITs();
+	thisMIT.description = taskDescText.trim();
+	saveTasks(mits);
+	listMITs();
 }
 
 
 /**
- * Handles deleting tasks by clicking on the X.
- * 
- * @param {string} id The task's `id` attribute.
- */
+	* Handles deleting tasks by clicking on the X.
+	* 
+	* @param {string} id The task's `id` attribute.
+	*/
 function delTask(id) {
-  let /** @type {Array} */ mits = fetchMITs();
-  for (let i = 0; i < mits.length; i++) {
-    if (mits[i].id == id) mits.splice(i, 1);
-  }
-  saveTasks(mits);
-  listMITs();
+	let /** @type {Array} */ mits = fetchMITs();
+	for (let i = 0; i < mits.length; i++) {
+		if (mits[i].id == id) mits.splice(i, 1);
+	}
+	saveTasks(mits);
+	listMITs();
 }
 
 
 /**
- * Handles clearing all completed tasks at once, if there are two or more.
- */
+	* Handles clearing all completed tasks at once, if there are two or more.
+	*/
 function clearCompleted() {
-  let /** @type {Array} */ mits = fetchMITs();
-  mits = mits.filter((task) => true !== task.completed);
-  saveTasks(mits);
-  closeModal();
-  listMITs();
+	let /** @type {Array} */ mits = fetchMITs();
+	mits = mits.filter((task) => true !== task.completed);
+	saveTasks(mits);
+	closeModal();
+	listMITs();
 }
 
 
 /**
- * Clears all tasks and the local storage.
- */
+	* Clears all tasks and the local storage.
+	*/
 function clearAll() {
-  clearTasks();
-  closeModal();
-  listMITs();
+	clearTasks();
+	closeModal();
+	listMITs();
 }
 
 
 /**
- * Handles task editing.
- * 
- * @param {Object} task Task node.
- */
+	* Handles task editing.
+	* 
+	* @param {Object} task Task node.
+	*/
 function addEditHandlers(task) {
-  const taskDesc = task.querySelector('.task-description');
-  
-  taskDesc.addEventListener('focusin', () => {
-    const originalDesc = taskDesc.textContent;
+	const taskDesc = task.querySelector('.task-description');
+	
+	taskDesc.addEventListener('focusin', () => {
+		const originalDesc = taskDesc.textContent;
 
-    const cleanupEditHandlers = () => {
-      taskDesc.removeEventListener('focusout', saveNewDesc);
-      taskDesc.removeEventListener('keydown', handleKeyDown);
-    }
+		const cleanupEditHandlers = () => {
+			taskDesc.removeEventListener('focusout', saveNewDesc);
+			taskDesc.removeEventListener('keydown', handleKeyDown);
+		}
 
-    const saveNewDesc = () => {
-      cleanupEditHandlers();
-      updateDescription(task, taskDesc.textContent);
-    };
-    
-    const handleKeyDown = (event) => {
-      // Escape cancels edits, restores the original description, and removes event listeners and focus
-      if ('Escape' === event.code) {
-        event.preventDefault();
-        taskDesc.textContent = originalDesc;
-        cleanupEditHandlers();
-        taskDesc.blur();
-      }
+		const saveNewDesc = () => {
+			cleanupEditHandlers();
+			updateDescription(task, taskDesc.textContent);
+		};
+		
+		const handleKeyDown = (event) => {
+			// Escape cancels edits, restores the original description, and removes event listeners and focus
+			if ('Escape' === event.code) {
+				event.preventDefault();
+				taskDesc.textContent = originalDesc;
+				cleanupEditHandlers();
+				taskDesc.blur();
+			}
 
-      // Enter commits unless Shift+Enter is used for a new line
-      if ('Enter' === event.code) {
-        if (true === event.shiftKey) return;
-        event.preventDefault();
-        saveNewDesc();
-        taskDesc.blur();
-      }
-    };
-    
-    taskDesc.addEventListener('focusout', saveNewDesc);
-    taskDesc.addEventListener('keydown', handleKeyDown);
-  });
+			// Enter commits unless Shift+Enter is used for a new line
+			if ('Enter' === event.code) {
+				if (true === event.shiftKey) return;
+				event.preventDefault();
+				saveNewDesc();
+				taskDesc.blur();
+			}
+		};
+		
+		taskDesc.addEventListener('focusout', saveNewDesc);
+		taskDesc.addEventListener('keydown', handleKeyDown);
+	});
 }
 
 
 /**
- * Sets the new-task field label based on the number of incomplete tasks.
- */
+	* Sets the new-task field label based on the number of incomplete tasks.
+	*/
 function addTaskInputLabel() {
-  let addTaskInput = document.querySelector('#add-task-form input');
-  let addTaskInputLabel = document.querySelector('#add-task-form label');
-  let incompleteTasks = taskList.querySelectorAll('.task:not(.completed)').length;
-  let inputPlaceholder = defaultAddTaskInputPlaceholder;
-  let inputLabelText = addTaskInputLabel.textContent;
+	let addTaskInput = document.querySelector('#add-task-form input');
+	let addTaskInputLabel = document.querySelector('#add-task-form label');
+	let incompleteTasks = taskList.querySelectorAll('.task:not(.completed)').length;
+	let inputPlaceholder = defaultAddTaskInputPlaceholder;
+	let inputLabelText = addTaskInputLabel.textContent;
 
-  if (incompleteTasks > 0) inputPlaceholder = 'Add another important task';
-  if (incompleteTasks <= 4) {
-    switch (incompleteTasks) {
-      case 0:
-        inputLabelText = defaultAddTaskInputLabel;
-        break;
-      case 1:
-        inputLabelText = 'What\'s the next important thing you could do today?';
-        break;
-      case 2:
-        inputLabelText = 'What\'s another important thing you could do today?';
-        break;
-      case 3:
-      case 4:
-        inputLabelText = 'Need to make sure you get something else done today?';
-        break;
-    }
-  } else {
-    inputLabelText = 'That\'s probably enough for today, but you can add more if you really want to.';
-    inputPlaceholder = 'Add another task';
-  }
+	if (incompleteTasks > 0) inputPlaceholder = 'Add another important task';
+	if (incompleteTasks <= 4) {
+		switch (incompleteTasks) {
+			case 0:
+				inputLabelText = defaultAddTaskInputLabel;
+				break;
+			case 1:
+				inputLabelText = 'What\'s the next important thing you could do today?';
+				break;
+			case 2:
+				inputLabelText = 'What\'s another important thing you could do today?';
+				break;
+			case 3:
+			case 4:
+				inputLabelText = 'Need to make sure you get something else done today?';
+				break;
+		}
+	} else {
+		inputLabelText = 'That\'s probably enough for today, but you can add more if you really want to.';
+		inputPlaceholder = 'Add another task';
+	}
 
-  addTaskInputLabel.textContent = inputLabelText;
-  addTaskInput.setAttribute('placeholder', inputPlaceholder);
+	addTaskInputLabel.textContent = inputLabelText;
+	addTaskInput.setAttribute('placeholder', inputPlaceholder);
 }
