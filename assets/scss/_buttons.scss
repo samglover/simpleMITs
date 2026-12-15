@@ -74,12 +74,12 @@ button.secondary-button {
   }
 }
 
-button.alert-button {
-  background-color: $alert-button;
+button.danger-button {
+  background-color: $danger-button;
   color: White;
 
   &:hover {
-    background-color: $alert-button-hover;
+    background-color: $danger-button-hover;
   }
 }
 
