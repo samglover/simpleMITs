@@ -74,6 +74,15 @@ button.secondary-button {
   }
 }
 
+button.alert-button {
+  background-color: $alert-button;
+  color: White;
+
+  &:hover {
+    background-color: $alert-button-hover;
+  }
+}
+
 #add-task-input {
   + button::before {
     background-image: $icon-add-white;
@@ -158,15 +167,6 @@ button.secondary-button {
           left: -10%;
         width: 25%;
       }
-    }
-  }
-  
-  .danger-button {
-    background-color: #cc0000;
-    color: White;
-  
-    &:hover {
-      background-color: #aa0000;
     }
   }
   
