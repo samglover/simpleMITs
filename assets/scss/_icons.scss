@@ -72,20 +72,5 @@
 		&::before {
 			background-image: $icon-sync-black;
 		}
-
-		&.signed-in {
-			position: relative;
-			
-      &::after {
-        background-color: Lime;
-        border-radius: 9999px;
-        content: '';
-        height: 25%;
-        position: absolute;
-          top: -10%;
-          left: -10%;
-        width: 25%;
-      }
-    }
 	}
 }

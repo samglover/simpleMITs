@@ -1,7 +1,6 @@
 @use 'variables' as *;
 
-button,
-.modal button {
+button {
   appearance: none;
   -webkit-appearance: none;
   background-color: $gray-lighter;
@@ -16,15 +15,6 @@ button,
     color: White;
   }
 
-  &:disabled,
-  &:disabled:not(:hover),
-  &:disabled:hover {
-    background-color: $gray-lighter;
-    color: revert;
-    cursor: default;
-    opacity: .25 !important;
-  }
-  
   &.icon-button {
     display: grid;
     font-weight: bold;
@@ -33,7 +23,9 @@ button,
     place-content: center;
     width: $size-50;
     
-    &:not(:hover) {
+    // :where() keeps this at the specificity of `button.icon-button`, so the
+    // disabled rule below can override it.
+    &:where(:not(:hover)) {
       background-color: transparent;
     }
 
@@ -49,26 +41,14 @@ button,
       width: $size-20;
     }
 
-    &:hover::before {
+    &:where(:hover)::before {
       color: White;
-    }
-
-    &:disabled,
-    &:disabled:not(:hover),
-    &:disabled:hover {
-      &::before {
-        color: revert;
-      }
     }
   }
 }
 
 button.secondary-button {
-  &:not(:hover) {
-    opacity: .5;
-  }
-
-  &:not(:hover) {
+  &:where(:not(:hover)) {
     background-color: $gray-lighter;
     opacity: .5;
   }
@@ -80,6 +60,17 @@ button.danger-button {
 
   &:hover {
     background-color: $danger-button-hover;
+  }
+}
+
+button:disabled {
+  background-color: $gray-lighter;
+  color: revert;
+  cursor: default;
+  opacity: .25;
+
+  &::before {
+    color: revert;
   }
 }
 
@@ -201,11 +192,11 @@ button.danger-button {
       grid-area: c;
       
       &:not(:hover) {
-        background-color: #cc0000;
+        background-color: $danger-button;
       }
 
       &:hover {
-        background-color: #aa0000;
+        background-color: $danger-button-hover;
       }
       
       &::before {

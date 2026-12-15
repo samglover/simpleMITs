@@ -1,5 +1,11 @@
 @use 'variables' as *;
 
+:focus-visible {
+  outline: $focus-outline;
+  outline-offset: inset;
+  z-index: 1;
+}
+
 body {
   background-color: $gray-lightest;
   height: 100%;
@@ -7,7 +13,9 @@ body {
   padding: 0;
   width: 100%;
 
-  * {
+  *,
+  *::before,
+  *::after {
     box-sizing: border-box;
   }
 }

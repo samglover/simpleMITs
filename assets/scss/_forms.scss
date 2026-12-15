@@ -1,26 +1,21 @@
 @use 'variables' as *;
 
-#add-task-form {
-  .input-group {
-    background-color: $gray-lighter;
-    display: grid;
-    grid-template-columns: 1fr $size-50;
-  }
-}
-
-#add-task-input {
+input {
   appearance: none;
   -webkit-appearance: none;
   background-color: transparent;
   border: none;
   font-size: $size-20;
+  min-width: 0;
   padding: $size-10 $size-15;
   width: 100%;
+}
 
-  &:active,
-  &:focus {
-    border-color: SlateBlue;
-    outline: 0;
+#add-task-form {
+  .input-group {
+    background-color: $gray-lighter;
+    display: grid;
+    grid-template-columns: 1fr $size-50;
   }
 }
 
@@ -34,20 +29,5 @@
     background-color: $gray-lighter;
     display: grid;
     grid-template-columns: 1fr auto;
-  }
-
-  input {
-    appearance: none;
-    -webkit-appearance: none;
-    background-color: transparent;
-    border: none;
-    font-size: $size-20;
-    min-width: 0;
-    padding: $size-10 $size-15;
-    width: 100%;
-
-    &:focus {
-      outline: 0;
-    }
   }
 }
