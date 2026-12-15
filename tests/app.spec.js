@@ -375,6 +375,41 @@ test('completing a task from the keyboard keeps focus on its checkbox', async ({
 	await expect(moved).toBeFocused();
 });
 
+test('tab order is preserved after task DOM updates', async ({ page }) => {
+	await page.fill('#add-task-input', 'First task');
+	await page.press('#add-task-input', 'Enter');
+	await page.fill('#add-task-input', 'Second task');
+	await page.press('#add-task-input', 'Enter');
+	await page.fill('#add-task-input', 'Third task');
+	await page.press('#add-task-input', 'Enter');
+
+	const secondDescription = page.locator('.task-description').nth(1);
+	await secondDescription.focus();
+
+	// listMITs replaces every task element.
+	await page.evaluate(() => listMITs());
+	await expect(page.locator('.task-description').nth(1)).toBeFocused();
+	await page.keyboard.press('Tab');
+	await expect(page.locator('.task-delete').nth(1)).toBeFocused();
+
+	// changeStatus rerenders and moves the task to the completed section.
+	await page.locator('.task-checkbox').nth(1).focus();
+	await page.keyboard.press('Space');
+	const secondCheckbox = page.locator('.task-checkbox').nth(2);
+	await expect(secondCheckbox).toBeFocused();
+	await page.keyboard.press('Tab');
+	const completedDescription = page.locator('.task-description').nth(2);
+	await expect(completedDescription).toBeFocused();
+
+	// updateDescription rerenders while a task description is focused.
+	await completedDescription.fill('Updated second task');
+	await completedDescription.press('Enter');
+	await expect(page.locator('.task-description').nth(2)).not.toBeFocused();
+	await page.locator('.task-description').nth(2).focus();
+	await page.keyboard.press('Tab');
+	await expect(page.locator('.task-delete').nth(2)).toBeFocused();
+});
+
 test('dropping a task that was removed during the drag leaves the other tasks alone', async ({ page }) => {
 	await page.fill('#add-task-input', 'First task');
 	await page.press('#add-task-input', 'Enter');

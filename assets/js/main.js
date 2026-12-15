@@ -24,7 +24,30 @@ const taskList = document.getElementById('task-list');
 const defaultAddTaskInputLabel = document.querySelector('#add-task-form label').textContent;
 const defaultAddTaskInputPlaceholder = document.querySelector('#add-task-form input').getAttribute('placeholder');
 
-function listMITs() {
+function listMITs(preserveFocus = true) {
+	const active = document.activeElement;
+	let focusTarget = null;
+
+	if (preserveFocus && active) {
+		const activeTask = active.closest('.task');
+		let selector = null;
+
+		if (active.classList.contains('task-description')) {
+			selector = '.task-description';
+		} else if (active.classList.contains('task-checkbox')) {
+			selector = '.task-checkbox';
+		} else if (active.classList.contains('task-delete')) {
+			selector = '.task-delete';
+		}
+
+		if (activeTask && selector) {
+			focusTarget = {
+				taskId: activeTask.id,
+				selector
+			};
+		}
+	}
+
 	// Clears the task list.
 	taskList.replaceChildren();
 
@@ -62,7 +85,7 @@ function listMITs() {
 				<span class="check" aria-hidden="true"></span>
 			</button>
 			<div class="task-description-col">
-				<span id="task-${id}-desc" class="task-description" contenteditable="plaintext-only"></span>${taskAge}
+				<span id="task-${id}-desc" class="task-description" contenteditable="plaintext-only" tabindex="0"></span>${taskAge}
 			</div>        
 			<button class="task-delete" onclick="delTask('${id}')">
 				<span class="screen-reader-text">Delete task ${i + 1}</span>
@@ -78,6 +101,14 @@ function listMITs() {
 		addDragHandlers(task);
 		addEditHandlers(task);      
 	});
+
+	if (focusTarget) {
+		const restoredTask = Array.from(taskList.querySelectorAll('.task'))
+			.find((task) => task.id === focusTarget.taskId);
+		const restoredControl = restoredTask?.querySelector(focusTarget.selector);
+
+		restoredControl?.focus({ preventScroll: true });
+	}
 
 	addTaskInputLabel();
 }
@@ -256,7 +287,7 @@ function updateDescription(task, taskDescText) {
 
 	thisMIT.description = taskDescText.trim();
 	saveTasks(mits);
-	listMITs();
+	listMITs(false);
 }
 
 
@@ -325,6 +356,21 @@ function addEditHandlers(task) {
 				taskDesc.textContent = originalDesc;
 				cleanupEditHandlers();
 				taskDesc.blur();
+			}
+
+			// Save the edit and continue in the task's native keyboard tab order.
+			if ('Tab' === event.code) {
+				event.preventDefault();
+				cleanupEditHandlers();
+				updateDescription(task, taskDesc.textContent);
+
+				const updatedTask = Array.from(taskList.querySelectorAll('.task'))
+					.find((candidate) => candidate.id === task.id);
+				const nextControl = event.shiftKey
+					? updatedTask?.querySelector('.task-checkbox')
+					: updatedTask?.querySelector('.task-delete');
+
+				nextControl?.focus();
 			}
 
 			// Enter commits unless Shift+Enter is used for a new line
