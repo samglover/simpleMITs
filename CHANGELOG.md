@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## Unreleased
+
+### Added
+- Reorder tasks with the keyboard: tab to a task's grab handle and press the up or down arrow key (#83)
+
+
 ## 1.3.5 2026-12-15
 
 ### Added

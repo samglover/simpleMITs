@@ -30,6 +30,9 @@ function addDragHandlers(task) {
 	grabHandle.addEventListener('touchstart', handleTouchStart, { passive: false });
 	grabHandle.addEventListener('touchmove', handleTouchMove, { passive: false });
 	grabHandle.addEventListener('touchend', handleTouchEnd);
+
+	// Keyboard reordering with the up and down arrow keys.
+	grabHandle.addEventListener('keydown', handleKeyDown);
 }
 
 /**
@@ -170,4 +173,36 @@ function handleTouchEnd(event) {
 
 	draggedTask = null;
 	taskList.dispatchEvent(new Event('taskdragend'));
+}
+
+// Handles keys while a grab handle has focus. The up and down arrow keys move
+// the task by one position.
+function handleKeyDown(event) {
+	if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+	// Space would scroll the page, which it doesn't do on a real button.
+	if (' ' === event.key) event.preventDefault();
+
+	if ('ArrowUp' !== event.key && 'ArrowDown' !== event.key) return;
+
+	// Keeps the page from scrolling.
+	event.preventDefault();
+
+	// Re-rendering would break a drag that is in progress.
+	if (draggedTask) return;
+
+	const task = event.currentTarget.closest('.task');
+	const neighbor = 'ArrowUp' === event.key ? task.previousElementSibling : task.nextElementSibling;
+
+	// Completed tasks always stay below the active ones.
+	if (!neighbor || neighbor.classList.contains('completed') !== task.classList.contains('completed')) return;
+
+	// The same as dropping the task on its neighbor: they trade places.
+	draggedTask = task;
+	reorder(neighbor);
+	draggedTask = null;
+
+	// Moving the task drops focus, so return it to the handle. Keyboard and
+	// screen reader users keep their place and hear the new position.
+	document.getElementById(task.id)?.querySelector('.task-grab-handle').focus();
 }

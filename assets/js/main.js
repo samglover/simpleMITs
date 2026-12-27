@@ -38,6 +38,8 @@ function listMITs(preserveFocus = true) {
 			selector = '.task-checkbox';
 		} else if (active.classList.contains('task-delete')) {
 			selector = '.task-delete';
+		} else if (active.classList.contains('task-grab-handle')) {
+			selector = '.task-grab-handle';
 		}
 
 		if (activeTask && selector) {
@@ -77,7 +79,7 @@ function listMITs(preserveFocus = true) {
 		}
 
 		task.innerHTML = `
-			<div class="task-grab-handle">
+			<div class="task-grab-handle" role="button" tabindex="0" aria-describedby="reorder-instructions">
 				<span class="screen-reader-text">Reorder task ${i + 1}</span>
 			</div>
 			<button class="task-checkbox" role="checkbox" aria-checked="${completed}" aria-labelledby="task-${id}-number task-${id}-desc" onclick="changeStatus('${id}')">

@@ -241,6 +241,80 @@ test('active task snaps back when dragged after completed tasks', async ({ page 
 	await expect(page.locator('.task').nth(2)).toHaveClass(/completed/);
 });
 
+test('can reorder tasks with the arrow keys on the grab handle', async ({ page }) => {
+	await page.fill('#add-task-input', 'First task');
+	await page.press('#add-task-input', 'Enter');
+	await page.fill('#add-task-input', 'Second task');
+	await page.press('#add-task-input', 'Enter');
+	await page.fill('#add-task-input', 'Third task');
+	await page.press('#add-task-input', 'Enter');
+
+	// Tab from the first task to the second task's handle.
+	await page.locator('.task-delete').nth(0).focus();
+	await page.keyboard.press('Tab');
+	const handle = page.getByRole('button', { name: 'Reorder task 2' });
+	await expect(handle).toBeFocused();
+	await expect(handle).toHaveAccessibleDescription('Use the up and down arrow keys to move the task.');
+
+	// Focus moves with the task, so the task can be moved again.
+	const tasks = page.locator('.task-description');
+	await page.keyboard.press('ArrowDown');
+	await expect(tasks).toHaveText(['First task', 'Third task', 'Second task']);
+	await expect(page.getByRole('button', { name: 'Reorder task 3' })).toBeFocused();
+	await page.keyboard.press('ArrowUp');
+	await page.keyboard.press('ArrowUp');
+	await expect(tasks).toHaveText(['Second task', 'First task', 'Third task']);
+	await expect(page.getByRole('button', { name: 'Reorder task 1' })).toBeFocused();
+
+	// It also stays there when a sync re-renders the list.
+	await page.evaluate(() => listMITs());
+	await expect(page.getByRole('button', { name: 'Reorder task 1' })).toBeFocused();
+
+	await page.reload();
+	await expect(tasks).toHaveText(['Second task', 'First task', 'Third task']);
+});
+
+test('arrow keys on the grab handle do nothing when the task has nowhere to go', async ({ page }) => {
+	await page.fill('#add-task-input', 'First task');
+	await page.press('#add-task-input', 'Enter');
+	await page.fill('#add-task-input', 'Second task');
+	await page.press('#add-task-input', 'Enter');
+	await page.fill('#add-task-input', 'Third task');
+	await page.press('#add-task-input', 'Enter');
+
+	// Complete "Third task", so it has to stay below the active tasks.
+	await page.locator('.task-checkbox').nth(2).click();
+	await countTaskSaves(page);
+
+	const handles = page.locator('.task-grab-handle');
+	await handles.nth(0).press('ArrowUp');
+	await expect(handles.nth(0)).toBeFocused();
+	await handles.nth(1).press('ArrowDown');
+	await expect(handles.nth(1)).toBeFocused();
+	await handles.nth(2).press('ArrowUp');
+	await handles.nth(2).press('ArrowDown');
+	await expect(handles.nth(2)).toBeFocused();
+
+	await expect(page.locator('.task-description')).toHaveText(['First task', 'Second task', 'Third task']);
+	expect(await page.evaluate(() => window.__taskSaves)).toBe(0);
+});
+
+test('keys pressed on the grab handle do not scroll the page', async ({ page }) => {
+	await page.fill('#add-task-input', 'Write tests');
+	await page.press('#add-task-input', 'Enter');
+
+	// Make the page taller than the window.
+	await page.setViewportSize({ width: 600, height: 150 });
+	await page.locator('.task-grab-handle').focus();
+	await page.evaluate(() => window.scrollTo(0, 50));
+
+	for (const key of ['ArrowUp', 'ArrowDown', 'Space']) {
+		await page.keyboard.press(key);
+		await page.waitForTimeout(200);
+		expect(await page.evaluate(() => window.scrollY)).toBe(50);
+	}
+});
+
 test('tasks persist after page reload', async ({ page }) => {
 	await page.fill('#add-task-input', 'Write tests');
 	await page.press('#add-task-input', 'Enter');
