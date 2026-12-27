@@ -375,6 +375,23 @@ test('completing a task from the keyboard keeps focus on its checkbox', async ({
 	await expect(moved).toBeFocused();
 });
 
+test('tabbing into a task description outlines its column', async ({ page }) => {
+	await page.fill('#add-task-input', 'Write tests');
+	await page.press('#add-task-input', 'Enter');
+
+	const column = page.locator('.task-description-col');
+	const description = column.locator('.task-description');
+	await page.locator('.task-checkbox').focus();
+	await page.keyboard.press('Tab');
+	await expect(description).toBeFocused();
+	await expect(column).toHaveCSS('outline-style', 'solid');
+	await expect(description).toHaveCSS('outline-style', 'none');
+
+	await page.keyboard.press('Tab');
+	await expect(page.locator('.task-delete')).toBeFocused();
+	await expect(column).toHaveCSS('outline-style', 'none');
+});
+
 test('tab order is preserved after task DOM updates', async ({ page }) => {
 	await page.fill('#add-task-input', 'First task');
 	await page.press('#add-task-input', 'Enter');
