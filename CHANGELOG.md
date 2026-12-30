@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file. The format 
 - Don't load jQuery before scripts that don't need it.
 - Generalize the template loader.
 - Refactor `template-loader.js` and `prefs.js` in plain Javascript so they longer require jQuery.
+- Render the task list without waiting for `DOMContentLoaded`, and load the sync and analytics scripts without blocking it.
 
 
 ## 1.3.7 2026-12-29

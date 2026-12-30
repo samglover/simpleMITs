@@ -1,4 +1,4 @@
-/* exported loadTasks, saveTasks, clearTasks, onTasksSaved, loadPrefs, savePrefs, loadSyncMeta, saveSyncMeta, clearSyncMeta */
+/* exported loadTasks, saveTasks, markTasksChanged, clearTasks, onTasksSaved, loadPrefs, savePrefs, loadSyncMeta, saveSyncMeta, clearSyncMeta */
 
 /**
 	* All reads and writes of persisted data go through this file.
@@ -54,7 +54,9 @@ function loadTasks() {
 /**
 	* Saves the full task array.
 	*
-	* Listeners registered with onTasksSaved() are notified, unless the save came
+	* If this device syncs, the change is marked for upload here rather than in
+	* sync.js, so changes made before sync.js loads aren't lost. Then listeners
+	* registered with onTasksSaved() are notified. Neither happens if the save came
 	* from sync itself (so remote changes don't get pushed straight back).
 	*
 	* @param {Array} tasks
@@ -64,7 +66,19 @@ function loadTasks() {
 function saveTasks(tasks, options = {}) {
 	localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
 	if (options.fromSync) return;
+	if (loadSyncMeta().userId) markTasksChanged();
 	tasksSavedListeners.forEach((listener) => listener(tasks));
+}
+
+/**
+	* Records that tasks changed on this device and haven't been uploaded yet.
+	*/
+function markTasksChanged() {
+	saveSyncMeta({
+		...loadSyncMeta(),
+		dirty: true,
+		localUpdatedAt: new Date().toISOString()
+	});
 }
 
 /**
