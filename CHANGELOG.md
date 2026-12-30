@@ -6,7 +6,8 @@ All notable changes to this project will be documented in this file. The format 
 
 ### Changed
 - Don't load jQuery before scripts that don't need it.
-- Remove jQuery from the template loader and generalize it so template files aren't hard-coded in the script.
+- Generalize the template loader.
+- Refactor `template-loader.js` and `prefs.js` in plain Javascript so they longer require jQuery.
 
 
 ## 1.3.7 2026-12-29
