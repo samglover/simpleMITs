@@ -1,19 +1,6 @@
 /* exported changeStatus, deleteTask, clearCompleted, clearAll */
 /* global closeModal, addDragHandlers, loadTasks, saveTasks, clearTasks */
 
-// Waits for the document to load before doing things.
-if (document.readyState === "loading") {
-	document.addEventListener("DOMContentLoaded", () => {
-		listMITs();
-		addEventListeners();
-		focusAddTaskInput();
-	});
-} else {
-	listMITs();
-	addEventListeners();
-	focusAddTaskInput();
-}
-
 function addEventListeners() {
 	document.getElementById('add-task-form').addEventListener('submit', saveTask);
 }
@@ -25,6 +12,12 @@ function focusAddTaskInput() {
 const taskList = document.getElementById('task-list');
 const defaultAddTaskInputLabel = document.querySelector('#add-task-form label').textContent;
 const defaultAddTaskInputPlaceholder = document.querySelector('#add-task-form input').getAttribute('placeholder');
+
+// Runs right away, not on `DOMContentLoaded`, so slower scripts can't delay the
+// task list. This file loads after the markup, storage.js, and drag-and-drop.js.
+addEventListeners();
+listMITs();
+focusAddTaskInput();
 
 function listMITs(preserveFocus = true) {
 	const active = document.activeElement;

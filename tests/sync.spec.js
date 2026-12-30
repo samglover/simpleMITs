@@ -465,6 +465,41 @@ test.describe('with Supabase settings', () => {
 		await expect.poll(() => remoteDescriptions(page)).toEqual(['Task 1', 'Made while signed out']);
 	});
 
+	test('tasks work while the sync and analytics scripts are still loading, and changes made then still upload', async ({ page }) => {
+		await setUp(page, { localTasks: [task(1)] });
+		await signIn(page);
+		await expect.poll(() => remoteDescriptions(page)).toEqual(['Task 1']);
+		await expect.poll(async () => (await syncMeta(page)).dirty).toBe(false);
+		const remote = await page.evaluate(() => window.__fake.remote);
+
+		// Holds the scripts back until the test releases them.
+		let release;
+		const held = new Promise((resolve) => { release = resolve; });
+		await page.route('**/includes/supabase/*.js', async (route) => {
+			await held;
+			await route.fulfill({ contentType: 'text/javascript', body: fakeSupabase });
+		});
+		await page.route('https://static.cloudflareinsights.com/**', async (route) => {
+			await held;
+			await route.fulfill({ contentType: 'text/javascript', body: '' });
+		});
+
+		await page.reload({ waitUntil: 'domcontentloaded' });
+		expect(await descriptions(page)).toEqual(['Task 1']);
+		await addTask(page, 'Early change');
+		expect(await descriptions(page)).toEqual(['Task 1', 'Early change']);
+		expect(await page.evaluate(() => 'supabase' in window)).toBe(false);
+		expect((await syncMeta(page)).dirty).toBe(true);
+
+		release();
+		await page.waitForLoadState('load');
+		await page.evaluate((r) => { window.__fake.remote = r; }, remote);
+		await signIn(page);
+
+		await expect.poll(() => remoteDescriptions(page)).toEqual(['Task 1', 'Early change']);
+		expect(await descriptions(page)).toEqual(['Task 1', 'Early change']);
+	});
+
 	test('an upload response that arrives after the session ends is ignored', async ({ page }) => {
 		await setUp(page, { localTasks: [task(1)] });
 		await signIn(page);

@@ -1,4 +1,4 @@
-/* global SIMPLEMITS_CONFIG, loadTasks, saveTasks, onTasksSaved, loadSyncMeta, saveSyncMeta, clearSyncMeta, listMITs */
+/* global SIMPLEMITS_CONFIG, loadTasks, saveTasks, markTasksChanged, onTasksSaved, loadSyncMeta, saveSyncMeta, clearSyncMeta, listMITs */
 
 /**
 	* Optional sync of tasks across devices, using Supabase.
@@ -23,11 +23,7 @@ let syncInFlight = null;
 let syncAgain = false;
 let pendingEmail = '';
 
-if (document.readyState === 'loading') {
-	document.addEventListener('DOMContentLoaded', initSync);
-} else {
-	initSync();
-}
+initSync();
 
 function isSyncConfigured() {
 	return Boolean(
@@ -210,16 +206,11 @@ async function stopSyncing() {
 	*/
 
 function handleLocalChange() {
-	const meta = loadSyncMeta();
-	if (!syncUser && !meta.userId) return;
-
-	saveSyncMeta({
-		...meta,
-		dirty: true,
-		localUpdatedAt: new Date().toISOString()
-	});
-
 	if (!syncUser) return;
+
+	// saveTasks() marks changes once this device has synced. This covers changes
+	// made during the first sync, before the bookkeeping has a user.
+	if (!loadSyncMeta().userId) markTasksChanged();
 
 	clearTimeout(syncPushTimer);
 	syncPushTimer = setTimeout(syncNow, SYNC_PUSH_DELAY);

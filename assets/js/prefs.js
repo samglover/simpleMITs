@@ -1,93 +1,56 @@
 /* global loadPrefs, savePrefs */
-$(document).ready(function($) {
-	const prefs = loadPrefs({
-		'maximized': false,
-		'size': '16px'
-	});
-	
+
+initPrefs();
+
+/**
+	* Restores the saved text size and layout, and sets up their buttons.
+	*/
+function initPrefs() {
+	const defaultSize = 16;
+	const minSize = 14;
+	const maxSize = 26;
+	const increment = 2;
+
 	const pageContainer = document.querySelector('.page-container');
+	const increaseButton = document.querySelector('.increase-size-button');
+	const decreaseButton = document.querySelector('.decrease-size-button');
+	const maxMinButton = document.querySelector('.max-min-button');
 
-	// Restore from prefs
-	pageContainer.style.setProperty('--root-size', prefs.size);
-
-	if (prefs.maximized) {
-		maximize();
-	} else {
-		minimize();
-	}
-
-
-	// Size buttons
-	let minSize = 14;
-	if (getSize() < minSize) {
-		prefs.size = minSize + 'px';
-		pageContainer.style.setProperty('--root-size', prefs.size);
-		savePrefs(prefs);
-	}
-	let maxSize = 26;
-	let increment = 2;
-
-	updateSizeButtons();
-
-	$('.increase-size-button').click(function() {
-		let size = getSize();
-
-		if (size < maxSize) {
-			pageContainer.style.setProperty('--root-size', size + increment + 'px');
-			prefs.size = size + increment + 'px';
-			savePrefs(prefs);
-			updateSizeButtons();
-		}
+	const prefs = loadPrefs({
+		maximized: false,
+		size: `${defaultSize}px`
 	});
 
-	$('.decrease-size-button').click(function() {
-		let size = getSize();
-		
-		if (size > minSize) {
-			$(pageContainer).css('--root-size', size - increment + 'px');
-			prefs.size = size - increment + 'px';
-			savePrefs(prefs);
-			updateSizeButtons();
-		}
-	});
+	setSize(getSize());
+	setMaximized(prefs.maximized);
 
-	// Disables the size buttons at the size limits
-	function updateSizeButtons() {
-		let size = getSize();
-		$('.increase-size-button').prop('disabled', size >= maxSize);
-		$('.decrease-size-button').prop('disabled', size <= minSize);
-	}
-	
+	increaseButton.addEventListener('click', () => setSize(getSize() + increment));
+	decreaseButton.addEventListener('click', () => setSize(getSize() - increment));
+	maxMinButton.addEventListener('click', () => setMaximized(!prefs.maximized));
+
 	function getSize() {
-		let currentSize = window.getComputedStyle(pageContainer).getPropertyValue('--root-size').trim();
-		return Number.parseInt(currentSize, 10);
+		return Number.parseInt(prefs.size, 10) || defaultSize;
 	}
 
-	
-	// Maximize/minimize button
-	$('.max-min-button').click(function() {
-		if ($(this).hasClass('maximize')) {
-			maximize();
-		} else {
-			minimize();
-		}
-	});
-	
-	function maximize() {
-		$(pageContainer).addClass('maximized')
-		$('.max-min-button').removeClass('maximize').addClass('minimize');
-		$('.max-min-button .screen-reader-text').text('Minimize');
+	// Keeps the size within the limits, and disables the size buttons at them.
+	function setSize(newSize) {
+		const size = Math.min(Math.max(newSize, minSize), maxSize);
 
-		prefs.maximized = true;
+		pageContainer.style.setProperty('--root-size', `${size}px`);
+		increaseButton.disabled = size >= maxSize;
+		decreaseButton.disabled = size <= minSize;
+
+		prefs.size = `${size}px`;
 		savePrefs(prefs);
 	}
-	
-	function minimize() {
-		$(pageContainer).removeClass('maximized')
-		$('.max-min-button').removeClass('minimize').addClass('maximize');
-		$('.max-min-button .screen-reader-text').text('Maximize');
-		
-		prefs.maximized = false;
+
+	function setMaximized(maximized) {
+		pageContainer.classList.toggle('maximized', maximized);
+		maxMinButton.classList.toggle('maximize', !maximized);
+		maxMinButton.classList.toggle('minimize', maximized);
+		maxMinButton.querySelector('.screen-reader-text').textContent = maximized ? 'Minimize' : 'Maximize';
+
+		prefs.maximized = maximized;
 		savePrefs(prefs);
 	}
-});
+}
